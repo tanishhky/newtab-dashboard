@@ -252,14 +252,16 @@ export async function initPrep() {
   );
 
   const planPanel = document.getElementById("prep-plan");
-  planPanel.replaceChildren(infoPanel([
-    ["Purpose", PLAN.purpose],
-    ["Time to dedicate", PLAN.time],
-    ["How to use it", PLAN.how],
-    ["Right now", PLAN.matters],
-  ]));
-  const planBtn = document.getElementById("info-btn");
-  planBtn.addEventListener("click", () => toggleInfo(planBtn, planPanel));
+  const planBtn = document.getElementById("prep-info-btn");
+  if (planPanel && planBtn) {
+    planPanel.replaceChildren(infoPanel([
+      ["Purpose", PLAN.purpose],
+      ["Time to dedicate", PLAN.time],
+      ["How to use it", PLAN.how],
+      ["Right now", PLAN.matters],
+    ]));
+    planBtn.addEventListener("click", () => toggleInfo(planBtn, planPanel));
+  }
 
   document.getElementById("prep-next")?.addEventListener("click", () => {
     const next = nextItem();
