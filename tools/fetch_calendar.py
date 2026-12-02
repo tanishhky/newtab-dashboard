@@ -78,6 +78,7 @@ def merge(per_calendar: list[tuple[str, list[dict]]]) -> list[dict]:
 
 
 def service(client_secret: Path, token_path: Path, interactive: bool):
+    from google.auth.exceptions import RefreshError
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
@@ -86,11 +87,16 @@ def service(client_secret: Path, token_path: Path, interactive: bool):
     if token_path.exists():
         creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
     if creds and creds.expired and creds.refresh_token:
-        creds.refresh(Request())
-        token_path.write_text(creds.to_json())
+        try:
+            creds.refresh(Request())
+            token_path.write_text(creds.to_json())
+        except RefreshError:  # expired or revoked: only a new sign-in helps
+            creds = None
     if not creds or not creds.valid:
         if not interactive:
-            sys.exit(f"Calendar not authorized yet. Run: {sys.executable} {Path(__file__).resolve()} --auth")
+            # launchd runs a bare python, so name the venv that has the Google packages.
+            python = DEFAULT_CLIENT.parent / ".venv" / "bin" / "python"
+            sys.exit(f"Calendar sign-in missing or expired. Run: {python} {Path(__file__).resolve()} --auth")
         from google_auth_oauthlib.flow import InstalledAppFlow
 
         flow = InstalledAppFlow.from_client_secrets_file(str(client_secret), SCOPES)
