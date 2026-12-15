@@ -1,14 +1,14 @@
-// Entry point: header, greeting, keyboard shortcuts, and module wiring.
+// Greeting, clock, the J shortcut, and wiring for each panel.
 
-import { initTasks, focusTaskInput } from "./tasks.js";
-import { initTimer, toggleTimer, resetTimer } from "./timer.js";
-import { initPanels } from "./panels.js";
+import { initJobs, openJobs } from "./jobs.js";
+import { initCalendar } from "./calendar.js";
+import { initDeadlines } from "./deadlines.js";
+import { initLinks } from "./links.js";
+import { initPrep } from "./prep.js";
 
-const els = {
-  date: document.getElementById("date"),
-  greeting: document.getElementById("greeting"),
-  clock: document.getElementById("clock"),
-};
+const dateEl = document.getElementById("date");
+const greetingEl = document.getElementById("greeting");
+const clockEl = document.getElementById("clock");
 
 function greetingFor(hour) {
   if (hour < 5) return "Still up";
@@ -18,38 +18,29 @@ function greetingFor(hour) {
   return "Good night";
 }
 
-function tickClock() {
+function tick() {
   const now = new Date();
-  els.clock.textContent = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  els.clock.dateTime = now.toISOString();
-  els.date.textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
-  els.greeting.textContent = `${greetingFor(now.getHours())}, Tanishk`;
+  clockEl.textContent = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  clockEl.dateTime = now.toISOString();
+  dateEl.textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+  greetingEl.textContent = `${greetingFor(now.getHours())}, Tanishk`;
 }
 
 function isTyping(target) {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 
-function bindShortcuts() {
-  document.addEventListener("keydown", (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (isTyping(event.target)) return;
+document.addEventListener("keydown", (event) => {
+  if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
+  if (event.key.toLowerCase() === "j") {
+    event.preventDefault();
+    openJobs("today", event.shiftKey);
+  }
+});
 
-    if (event.key === "/") {
-      event.preventDefault();
-      focusTaskInput();
-    } else if (event.key === " ") {
-      event.preventDefault();
-      toggleTimer();
-    } else if (event.key.toLowerCase() === "r") {
-      resetTimer();
-    }
-  });
-}
+tick();
+setInterval(tick, 10_000);
 
-tickClock();
-setInterval(tickClock, 15_000);
-bindShortcuts();
-initTasks();
-initTimer();
-initPanels();
+initLinks();
+initPrep();
+await Promise.all([initJobs(), initCalendar(), initDeadlines()]);
