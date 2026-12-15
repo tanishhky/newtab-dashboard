@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="New Tab Dashboard. A private new tab for Chrome: tasks, a focus timer, deadlines, an application pipeline and quick links. No framework, no network calls, no accounts.">
-<title>New Tab Dashboard. A private new tab for Chrome: tasks, a focus timer, deadlines, an application pipeline and quick links. No framework, no network calls, no accounts.</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-label="Home. A private new tab for Chrome, ordered by urgency: deadlines first, then the job hunt, a seven-day calendar, a library, assessment prep and quick links.">
+<title>Home. A private new tab for Chrome, ordered by urgency: deadlines first, then the job hunt, a seven-day calendar, a library, assessment prep and quick links.</title>
 <style>
   .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
   .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; }
@@ -42,45 +42,45 @@
 <rect x="0.5" y="0.5" width="1199" height="399" rx="19.5" fill="none" stroke="rgba(255,255,255,0.09)"/>
 <rect x="56.0" y="52.0" width="168.1" height="28" rx="3" fill="#E06A8A" fill-opacity="0.18" stroke="#E06A8A" stroke-width="1"/><text x="67.0" y="70.7" class="mono" font-size="13" letter-spacing="1.2" fill="#F3EDE2">CHROME EXTENSION</text>
 <text x="238.07999999999998" y="71" class="mono" font-size="13.5" letter-spacing="2.2" fill="#D9B46A">MANIFEST V3 · VANILLA JS</text>
-<text x="56" y="162" class="sans" font-size="64" font-weight="700" letter-spacing="-0.8" fill="#F3EDE2">New Tab Dashboard</text>
-<text x="56" y="206" class="sans" font-size="20.5" fill="#B4ADC3">A private new tab for Chrome: tasks, a focus timer, deadlines, an</text>
-<text x="56" y="236" class="sans" font-size="20.5" fill="#B4ADC3">application pipeline and quick links. No framework, no network</text>
-<text x="56" y="266" class="sans" font-size="20.5" fill="#B4ADC3">calls, no accounts.</text>
+<text x="56" y="162" class="sans" font-size="64" font-weight="700" letter-spacing="-0.8" fill="#F3EDE2">Home</text>
+<text x="56" y="206" class="sans" font-size="20.5" fill="#B4ADC3">A private new tab for Chrome, ordered by urgency: deadlines first,</text>
+<text x="56" y="236" class="sans" font-size="20.5" fill="#B4ADC3">then the job hunt, a seven-day calendar, a library, assessment prep</text>
+<text x="56" y="266" class="sans" font-size="20.5" fill="#B4ADC3">and quick links.</text>
 <rect x="56.0" y="330.0" width="110.2" height="27.5" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><text x="67.0" y="348.2" class="mono" font-size="12.5" letter-spacing="1.2" fill="#B4ADC3">JAVASCRIPT</text>
-<rect x="176.2" y="330.0" width="225.0" height="27.5" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><text x="187.2" y="348.2" class="mono" font-size="12.5" letter-spacing="1.2" fill="#B4ADC3">STORAGE PERMISSION ONLY</text>
-<rect x="411.2" y="330.0" width="83.8" height="27.5" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><text x="422.2" y="348.2" class="mono" font-size="12.5" letter-spacing="1.2" fill="#B4ADC3">OFFLINE</text>
+<rect x="176.2" y="330.0" width="74.9" height="27.5" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><text x="187.2" y="348.2" class="mono" font-size="12.5" letter-spacing="1.2" fill="#B4ADC3">PYTHON</text>
+<rect x="261.2" y="330.0" width="145.5" height="27.5" rx="3" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/><text x="272.2" y="348.2" class="mono" font-size="12.5" letter-spacing="1.2" fill="#B4ADC3">NO PERMISSIONS</text>
 <rect x="762" y="40" width="398" height="320" rx="14" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.10)"/>
 <rect x="762" y="58" width="3" height="22" fill="#E06A8A"/>
-<text x="780" y="74" class="mono" font-size="12" letter-spacing="1.6" fill="#B4ADC3">PRIVACY BY DESIGN</text>
+<text x="780" y="74" class="mono" font-size="12" letter-spacing="1.6" fill="#B4ADC3">WHAT IT SHOWS, IN ORDER</text>
 <g class="fade" style="animation-delay:0.00s">
 <rect x="784" y="98.0" width="354" height="38.4" rx="6" fill="#13111C" stroke="rgba(255,255,255,0.09)"/>
-<rect x="784" y="106.0" width="3" height="22.4" fill="#E06A8A"/>
-<text x="798" y="121.7" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">PERMISSIONS</text>
-<text x="1126" y="121.7" text-anchor="end" class="sans" font-size="12.5" fill="#B4ADC3">storage only</text>
+<rect x="784" y="106.0" width="3" height="22.4" fill="#BF8A24"/>
+<text x="798" y="121.7" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">DEADLINES</text>
+<text x="1126" y="121.7" text-anchor="end" class="sans" font-size="12.5" fill="#B4ADC3">first, brighter as they near</text>
 </g>
 <g class="fade" style="animation-delay:0.12s">
 <rect x="784" y="144.4" width="354" height="38.4" rx="6" fill="#13111C" stroke="rgba(255,255,255,0.09)"/>
-<rect x="784" y="152.4" width="3" height="22.4" fill="#4F8DE8"/>
-<text x="798" y="168.1" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">NETWORK</text>
-<text x="1126" y="168.1" text-anchor="end" class="sans" font-size="12.5" fill="#B4ADC3">none</text>
+<rect x="784" y="152.4" width="3" height="22.4" fill="#8B7CF6"/>
+<text x="798" y="168.1" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">JOB HUNT</text>
+<text x="1126" y="168.1" text-anchor="end" class="sans" font-size="12.5" fill="#B4ADC3">counts, in motion</text>
 </g>
 <g class="fade" style="animation-delay:0.24s">
 <rect x="784" y="190.8" width="354" height="38.4" rx="6" fill="#13111C" stroke="rgba(255,255,255,0.09)"/>
-<rect x="784" y="198.8" width="3" height="22.4" fill="#BF8A24"/>
-<text x="798" y="214.5" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">DATA</text>
-<text x="1126" y="214.5" text-anchor="end" class="sans" font-size="12.5" fill="#B4ADC3">stays in the browser</text>
+<rect x="784" y="198.8" width="3" height="22.4" fill="#E06A8A"/>
+<text x="798" y="214.5" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">CALENDAR</text>
+<text x="1126" y="214.5" text-anchor="end" class="sans" font-size="12.5" fill="#B4ADC3">seven days, synced locally</text>
 </g>
 <g class="fade" style="animation-delay:0.36s">
 <rect x="784" y="237.2" width="354" height="38.4" rx="6" fill="#13111C" stroke="rgba(255,255,255,0.09)"/>
-<rect x="784" y="245.2" width="3" height="22.4" fill="#8B7CF6"/>
-<text x="798" y="260.9" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">TIMER</text>
-<text x="1126" y="260.9" text-anchor="end" class="sans" font-size="11.5" fill="#B4ADC3">end timestamp, reload-proof</text>
+<rect x="784" y="245.2" width="3" height="22.4" fill="#4F8DE8"/>
+<text x="798" y="260.9" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">PERMISSIONS</text>
+<text x="1126" y="260.9" text-anchor="end" class="sans" font-size="12.5" fill="#B4ADC3">none</text>
 </g>
 <g class="fade" style="animation-delay:0.48s">
 <rect x="784" y="283.6" width="354" height="38.4" rx="6" fill="#13111C" stroke="rgba(255,255,255,0.09)"/>
-<rect x="784" y="291.6" width="3" height="22.4" fill="#E06A8A"/>
-<text x="798" y="307.3" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">BUILD</text>
-<text x="1126" y="307.3" text-anchor="end" class="sans" font-size="12.0" fill="#B4ADC3">python3 tools/build_data.py</text>
+<rect x="784" y="291.6" width="3" height="22.4" fill="#BF8A24"/>
+<text x="798" y="307.3" class="mono" font-size="12.5" letter-spacing="1" fill="#F3EDE2">NETWORK</text>
+<text x="1126" y="307.3" text-anchor="end" class="sans" font-size="12.5" fill="#B4ADC3">none from the page</text>
 </g>
-<text x="780" y="344" class="mono" font-size="11" fill="#7D7790">manifest.json</text>
+<text x="780" y="344" class="mono" font-size="11" fill="#7D7790">manifest.json · newtab.html</text>
 </svg>
