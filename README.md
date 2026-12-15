@@ -1,8 +1,15 @@
-# Dashboard
+<p align="center">
+  <img src=".github/readme/banner.svg" width="100%" alt="New Tab Dashboard. A private new tab for Chrome: tasks, a focus timer, deadlines, an application pipeline and quick links. No framework, no network calls, no accounts.">
+</p>
 
-A private new tab page for Chrome. Tasks, a focus timer, upcoming deadlines,
-an application pipeline, and quick links. No framework, no network calls,
-no accounts. Everything stays in the browser.
+<p align="center">
+  <img src="https://img.shields.io/static/v1?label=Chrome&message=Manifest%20V3&color=2A2140&labelColor=0B0A11&style=flat-square" alt="Chrome Manifest V3">
+  <img src="https://img.shields.io/static/v1?label=permissions&message=storage%20only&color=2A2140&labelColor=0B0A11&style=flat-square" alt="Permissions: storage only">
+  <img src="https://img.shields.io/static/v1?label=network&message=none&color=2A2140&labelColor=0B0A11&style=flat-square" alt="Network: none">
+  <img src="https://img.shields.io/static/v1?label=framework&message=none&color=2A2140&labelColor=0B0A11&style=flat-square" alt="No framework">
+</p>
+
+A private new tab page for Chrome: tasks, a focus timer, upcoming deadlines, an application pipeline and quick links. No framework, no network calls, no accounts. Everything stays in the browser.
 
 ## Install
 
@@ -19,7 +26,7 @@ deadline details.
 python3 tools/build_data.py
 ```
 
-By default this reads `~/Documents/SecondBrain/Applications/applications.csv`
+By default this reads an `applications.csv` from your own notes folder
 and `data/deadlines.json`. Pass `--csv` or `--deadlines` to override them.
 
 Deadlines are maintained by hand in `data/deadlines.json`. Start from
@@ -63,3 +70,7 @@ tasks, timer state, and links still persist.
 
 The extension requests only the `storage` permission and makes no network
 requests. Links open only when you click them.
+
+<br>
+
+<p align="center"><sub>Tanishk Yadav · <a href="https://www.tanishkyadav.me">tanishkyadav.me</a></sub></p>
