@@ -1,8 +1,10 @@
-// Assessment Prep: the quant-test study list with time budgets and a purpose for each item.
-// The list is static, so it lives here. Only the tick marks are stored (key "prepDone").
+// Assessment prep: the quant-test study list with time budgets and a purpose for each item.
+// The panel shows progress and what is up next; the sheet holds the whole plan. The list is
+// static, so it lives here. Only the tick marks are stored (key "prepDone").
 // Time figures are planning estimates for one pass at a steady pace, not measured.
 
 import { openUrl } from "./open.js";
+import { fit, onLayout } from "./ui.js";
 
 // Tick marks only. localStorage works on an extension page and needs no permission.
 const load = (key, fallback) => {
@@ -130,10 +132,11 @@ const PLAN = {
   purpose: "A single place to work through the topics that quant online assessments test, in the order that pays off fastest, using material you already own where possible.",
   time: "About 5 to 6 hours a week alongside coursework. A full single pass of everything here is roughly 55 hours, so about 2 to 3 months at that pace.",
   how: "Priority 1 first (speed and core probability, plus market-making), then 2, then 3. Do 15 minutes of Zetamac daily and one longer block on most days. Tick items as you finish them.",
-  matters: "Akuna Python coding challenge (120 min, by about 11/14) and Trader math test (28 min, by 11/30) are live now, then whichever assessments arrive next. Heavy exam weeks (6023 midterm, 6901 final) should keep the daily drill only.",
+  matters: "Finals run to 12/22 (RMNF2 on 12/17, the 6023 and 6921 finals on 12/22): keep only the 15 minute daily drill until then. If Goldman moves you forward (update expected around 12/23), the next rounds are behavioral and technical, so probability and coding come first after the finals.",
 };
 
 let done = new Set();
+const UP_NEXT = 6; // as many as fit
 
 function notice(message, actions = []) {
   const box = document.getElementById("prep-note");
@@ -157,9 +160,7 @@ function formatMinutes(m) {
 
 function infoPanel(fields) {
   const dl = el("dl", "prep-info-body");
-  for (const [label, text] of fields) {
-    dl.append(el("dt", null, label), el("dd", null, text));
-  }
+  for (const [label, text] of fields) dl.append(el("dt", null, label), el("dd", null, text));
   return dl;
 }
 
@@ -178,32 +179,43 @@ function infoButton(label, panel) {
   return btn;
 }
 
-function renderItem(item) {
-  const li = el("li", "prep-item");
-  li.dataset.id = item.id;
-  const row = el("div", "prep-row");
-
+function checkbox(item) {
   const check = el("input", "prep-check");
   check.type = "checkbox";
   check.checked = done.has(item.id);
   check.setAttribute("aria-label", `Mark done: ${item.title}`);
-  check.addEventListener("change", async () => {
+  check.addEventListener("change", () => {
     if (check.checked) done.add(item.id);
     else done.delete(item.id);
     save(DONE_KEY, [...done]);
-    renderSummary();
-    li.classList.toggle("is-done", check.checked);
+    renderAll();
   });
+  return check;
+}
 
+function opener(item, withGroup = true) {
   const open = el("button", "prep-open");
   open.type = "button";
-  open.title = "Open resource";
-  open.append(el("span", "prep-title", item.title));
-  open.append(el("span", "prep-sub", `P${item.priority} · ${item.cadence}`));
+  open.title = `${item.title}\n${item.purpose}`;
+  open.append(el("span", "prep-title", item.title), el("span", "prep-sub", `${withGroup ? `${item.group} · ` : ""}P${item.priority} · ${item.cadence}`));
   open.addEventListener("click", () => openUrl(item.url, { onProblem: notice }));
+  return open;
+}
 
-  const time = el("span", "prep-time", formatMinutes(item.minutes));
+// Panel row: tick, title, time.
+function compactItem(item) {
+  const li = el("li", "prep-item");
+  const row = el("div", "prep-row");
+  row.append(checkbox(item), opener(item), el("span", "prep-time", formatMinutes(item.minutes)));
+  li.append(row);
+  return li;
+}
 
+// Sheet row: tick, title, time, and the why and how behind an info button.
+function fullItem(item) {
+  const li = el("li", "prep-item");
+  li.classList.toggle("is-done", done.has(item.id));
+  const row = el("div", "prep-row");
   const panel = el("div", "prep-info");
   panel.hidden = true;
   panel.append(infoPanel([
@@ -212,61 +224,68 @@ function renderItem(item) {
     ["How to use it", item.how],
     ["Matters for", item.matters],
   ]));
-
-  row.append(check, open, time, infoButton(`About: ${item.title}`, panel));
-  li.classList.toggle("is-done", done.has(item.id));
+  row.append(checkbox(item), opener(item, false), el("span", "prep-time", formatMinutes(item.minutes)), infoButton(`About: ${item.title}`, panel));
   li.append(row, panel);
   return li;
 }
 
-function renderSummary() {
-  const meta = document.getElementById("prep-meta");
-  if (!meta) return;
-  const left = ITEMS.filter((i) => !done.has(i.id)).reduce((s, i) => s + i.minutes, 0);
-  const doneCount = ITEMS.filter((i) => done.has(i.id)).length;
-  meta.textContent = `${doneCount} of ${ITEMS.length} done · ~${formatMinutes(left)} left`;
-}
+const pending = () => ITEMS.filter((i) => !done.has(i.id)).sort((a, b) => a.priority - b.priority);
 
-function nextItem() {
-  return [...ITEMS]
-    .filter((i) => !done.has(i.id))
-    .sort((a, b) => a.priority - b.priority)[0];
-}
+function renderAll() {
+  const left = pending();
+  const minutesLeft = left.reduce((s, i) => s + i.minutes, 0);
+  const doneCount = ITEMS.length - left.length;
+  const summary = `${doneCount} of ${ITEMS.length} done · about ${formatMinutes(minutesLeft)} left`;
+  document.getElementById("prep-meta").textContent = summary;
+  document.getElementById("sheet-meta").textContent = summary;
+  document.getElementById("prep-bar").style.width = `${(100 * doneCount) / ITEMS.length}%`;
 
-export async function initPrep() {
-  const groups = document.getElementById("prep-groups");
-  if (!groups) return;
+  const up = document.getElementById("prep-up");
+  up.replaceChildren(...(left.length ? left.slice(0, UP_NEXT).map(compactItem) : [el("li", "empty", "Every item ticked. Keep the daily drill going.")]));
+  document.getElementById("prep-all").textContent = `See all ${ITEMS.length}, with why and how`;
+  fit(up);
 
-  const stored = load(DONE_KEY, []);
-  done = new Set(Array.isArray(stored) ? stored.filter((id) => ITEMS.some((i) => i.id === id)) : []);
-
-  groups.replaceChildren(
+  document.getElementById("prep-groups").replaceChildren(
     ...GROUPS.map((name) => {
       const section = el("div", "prep-group");
-      section.append(el("h3", "section", name));
+      section.append(el("h3", "label", name));
       const list = el("ul", "prep-list");
-      list.append(...ITEMS.filter((i) => i.group === name).map(renderItem));
+      list.append(...ITEMS.filter((i) => i.group === name).map(fullItem));
       section.append(list);
       return section;
     }),
   );
+}
 
-  const planPanel = document.getElementById("prep-plan");
-  const planBtn = document.getElementById("prep-info-btn");
-  if (planPanel && planBtn) {
-    planPanel.replaceChildren(infoPanel([
-      ["Purpose", PLAN.purpose],
-      ["Time to dedicate", PLAN.time],
-      ["How to use it", PLAN.how],
-      ["Right now", PLAN.matters],
-    ]));
-    planBtn.addEventListener("click", () => toggleInfo(planBtn, planPanel));
-  }
+export function initPrep() {
+  if (!document.getElementById("prep-up")) return;
+  const stored = load(DONE_KEY, []);
+  done = new Set(Array.isArray(stored) ? stored.filter((id) => ITEMS.some((i) => i.id === id)) : []);
 
-  document.getElementById("prep-next")?.addEventListener("click", () => {
-    const next = nextItem();
+  const sheet = document.getElementById("prep-sheet");
+  const plan = document.getElementById("prep-plan");
+  plan.replaceChildren(infoPanel([
+    ["Purpose", PLAN.purpose],
+    ["Time to dedicate", PLAN.time],
+    ["How to use it", PLAN.how],
+    ["Right now", PLAN.matters],
+  ]));
+  const openSheet = (withPlan) => {
+    plan.hidden = !withPlan;
+    sheet.showModal();
+  };
+  document.getElementById("prep-all").addEventListener("click", () => openSheet(false));
+  document.getElementById("prep-info-btn").addEventListener("click", () => openSheet(true));
+  document.getElementById("prep-close").addEventListener("click", () => sheet.close());
+  sheet.addEventListener("click", (event) => {
+    if (event.target === sheet) sheet.close(); // click on the backdrop
+  });
+
+  document.getElementById("prep-next").addEventListener("click", () => {
+    const next = pending()[0];
     if (next) openUrl(next.url, { onProblem: notice });
   });
 
-  renderSummary();
+  onLayout(() => fit(document.getElementById("prep-up")), document.getElementById("prep-up"));
+  renderAll();
 }
