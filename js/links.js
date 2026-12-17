@@ -42,6 +42,7 @@ const LINKS = [
   ["Overleaf", "https://www.overleaf.com/project"],
   ["GitHub", "https://github.com/tanishhky"],
   ["LinkedIn", "https://www.linkedin.com/feed/"],
+  ["Market data", "http://127.0.0.1:8777"], // yf-lake page on this Mac (`yflake serve`); needs the SSD for data
   ["WRDS", "https://wrds-www.wharton.upenn.edu"],
   ["SSRN", "https://hq.ssrn.com"],
 ];
