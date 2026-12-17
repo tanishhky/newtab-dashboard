@@ -26,6 +26,14 @@ const LIBRARY = [
     ],
   },
   {
+    heading: "Data",
+    under: true, // stacks below the previous group, in the same column
+    items: [
+      // The yf-lake page on this Mac (`yflake serve`, kept running at login); shows data only with the SSD attached.
+      { title: "Market data", sub: "Every Yahoo symbol, option chains and minute bars; update in one click", badge: "Local", url: "http://127.0.0.1:8777" },
+    ],
+  },
+  {
     heading: "Job search",
     into: "jobs-reference",
     items: [
@@ -42,7 +50,6 @@ const LINKS = [
   ["Overleaf", "https://www.overleaf.com/project"],
   ["GitHub", "https://github.com/tanishhky"],
   ["LinkedIn", "https://www.linkedin.com/feed/"],
-  ["Market data", "http://127.0.0.1:8777"], // yf-lake page on this Mac (`yflake serve`); needs the SSD for data
   ["WRDS", "https://wrds-www.wharton.upenn.edu"],
   ["SSRN", "https://hq.ssrn.com"],
 ];
@@ -66,7 +73,8 @@ function tile(item) {
   a.href = item.url;
   const text = el("div", "row-main");
   text.append(el("span", "row-title", item.title), el("span", "row-sub", item.sub));
-  a.append(text, el("span", `tag ${item.badge === "PDF" ? "tag-quiet" : "tag-rose"}`, item.badge));
+  const tone = { PDF: "tag-quiet", Local: "tag-cool" }[item.badge] || "tag-rose";
+  a.append(text, el("span", `tag ${tone}`, item.badge));
   a.addEventListener("click", (event) => {
     event.preventDefault();
     openUrl(item.url, { onProblem: problem });
@@ -77,15 +85,21 @@ function tile(item) {
 
 export function initLinks() {
   const groups = LIBRARY.filter((group) => !group.into);
-  document.getElementById("library").replaceChildren(
-    ...groups.map((group) => {
+  const cols = [];
+  for (const group of groups) {
+    const list = el("ul", "tiles");
+    list.append(...group.items.map(tile));
+    const heading = el("h3", "section", group.heading);
+    if (group.under && cols.length) {
+      heading.classList.add("stacked");
+      cols[cols.length - 1].append(heading, list);
+    } else {
       const col = el("div", "lib-col");
-      const list = el("ul", "tiles");
-      list.append(...group.items.map(tile));
-      col.append(el("h3", "section", group.heading), list);
-      return col;
-    }),
-  );
+      col.append(heading, list);
+      cols.push(col);
+    }
+  }
+  document.getElementById("library").replaceChildren(...cols);
   // Groups that belong inside another card render there instead.
   for (const group of LIBRARY.filter((g) => g.into)) {
     document.getElementById(group.into)?.replaceChildren(...group.items.map(tile));

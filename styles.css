@@ -401,6 +401,7 @@ h2 {
 
 .lib-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 .lib-col .section { margin-top: 0; }
+.lib-col .section.stacked { margin-top: 22px; }
 .tiles { display: grid; gap: 8px; }
 .tile {
   display: flex;
