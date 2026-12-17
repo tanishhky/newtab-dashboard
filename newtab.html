@@ -10,95 +10,113 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="bg" aria-hidden="true">
-    <span class="blob b1"></span>
-    <span class="blob b2"></span>
-    <span class="blob b3"></span>
-    <span class="blob b4"></span>
+  <!-- Night sky: four slow aurorae in the four content colours, film grain, a vignette. -->
+  <div class="sky" aria-hidden="true">
+    <span class="aur a1"></span>
+    <span class="aur a2"></span>
+    <span class="aur a3"></span>
+    <span class="aur a4"></span>
+    <span class="grain"></span>
   </div>
 
   <main class="shell">
     <header class="top">
-      <div>
+      <div class="hello">
         <p class="date" id="date"></p>
         <h1 id="greeting">Welcome</h1>
       </div>
-      <time class="clock" id="clock" datetime=""></time>
+      <div class="now">
+        <time class="clock" id="clock" datetime=""></time>
+        <ul class="sources" id="sources" aria-label="How fresh each source is"></ul>
+      </div>
     </header>
-    <div class="rule" aria-hidden="true"></div>
 
-    <section class="card deadlines" aria-labelledby="dl-title">
-      <header class="card-head">
-        <h2 id="dl-title">Deadlines</h2>
-        <span class="meta" id="dl-meta"></span>
+    <!-- Gold: what is due. One hero, then the next few. -->
+    <section class="panel next" aria-labelledby="next-title">
+      <header class="panel-head">
+        <h2 id="next-title">Next</h2>
+        <span class="meta" id="next-meta"></span>
       </header>
-      <ul class="dl-tiles" id="deadline-tiles"></ul>
-      <p class="dl-later" id="deadline-later" hidden></p>
+      <div class="overdue" id="overdue" hidden></div>
+      <div class="hero" id="hero"></div>
+      <ol class="then" id="then"></ol>
     </section>
 
-    <div class="grid">
-      <section class="card jobs" aria-labelledby="jobs-title">
-        <header class="card-head">
-          <h2 id="jobs-title">Job Hunt</h2>
-          <button class="open-btn" id="jobs-open" type="button" title="Open the job dashboard. Cmd-click for a new tab.">
-            Open dashboard <kbd>J</kbd>
-          </button>
-        </header>
-        <dl class="stats" id="jobs-stats"></dl>
-
-        <h3 class="section">In motion</h3>
-        <ul class="rows" id="jobs-motion"></ul>
-
-        <h3 class="section">Ready to submit</h3>
-        <ul class="rows" id="jobs-ready"></ul>
-
-        <h3 class="section">Reference</h3>
-        <ul class="tiles" id="jobs-reference"></ul>
-
-        <p class="note" id="jobs-note" hidden></p>
-        <p class="stamp" id="jobs-updated"></p>
-      </section>
-
-      <section class="card calendar" aria-labelledby="cal-title">
-        <header class="card-head">
-          <h2 id="cal-title">Calendar</h2>
-          <a class="text-link" id="cal-open" href="#">Open calendar</a>
-        </header>
-        <div class="agenda" id="agenda"></div>
-        <p class="stamp" id="cal-stamp"></p>
-      </section>
-    </div>
-
-    <section class="card library" aria-labelledby="lib-title">
-      <header class="card-head">
-        <h2 id="lib-title">Library</h2>
-        <span class="meta">artifacts and books</span>
+    <!-- Blue: the week, deadlines and calendar on one grid. -->
+    <section class="panel week" aria-labelledby="week-title">
+      <header class="panel-head">
+        <h2 id="week-title">This week</h2>
+        <a class="text-link" id="cal-open" href="#">Open calendar</a>
       </header>
-      <div class="lib-grid" id="library"></div>
-      <p class="note" id="library-note" hidden></p>
+      <div class="week-grid" id="week"></div>
+      <p class="stamp warn" id="cal-stamp" hidden></p>
     </section>
 
-    <section class="card prep" aria-labelledby="prep-title">
-      <header class="card-head">
+    <!-- Violet: the job hunt. -->
+    <section class="panel jobs" aria-labelledby="jobs-title">
+      <header class="panel-head">
+        <h2 id="jobs-title">Job hunt</h2>
+        <div class="head-right">
+          <span id="jobs-reference"></span>
+          <button class="open-btn" id="jobs-open" type="button" title="Open the job dashboard. Cmd-click for a new tab.">Dashboard <kbd>J</kbd></button>
+        </div>
+      </header>
+      <dl class="stats" id="jobs-stats"></dl>
+      <div class="job-lists">
+        <div>
+          <h3 class="label">In motion</h3>
+          <ul class="rows" id="jobs-motion"></ul>
+        </div>
+        <div>
+          <h3 class="label">Ready to submit</h3>
+          <ul class="rows" id="jobs-ready"></ul>
+        </div>
+      </div>
+      <p class="note" id="jobs-note" hidden></p>
+    </section>
+
+    <!-- Rose: study. Prep up next here, the whole plan in a sheet. -->
+    <section class="panel prep" aria-labelledby="prep-title">
+      <header class="panel-head">
         <div class="head-left">
           <h2 id="prep-title">Assessment prep</h2>
-          <button class="info-btn" id="prep-info-btn" type="button" aria-label="About this card: purpose and time to dedicate" aria-expanded="false" aria-controls="prep-plan">i</button>
+          <button class="info-btn" id="prep-info-btn" type="button" aria-label="About this plan: purpose and time to dedicate">i</button>
         </div>
-        <div class="head-right">
-          <span class="meta" id="prep-meta"></span>
-          <button class="open-btn" id="prep-next" type="button" title="Opens the highest-priority item not yet ticked">Start next block</button>
-        </div>
+        <button class="open-btn" id="prep-next" type="button" title="Opens the highest-priority item not yet ticked">Start next block</button>
       </header>
-      <div class="info-panel" id="prep-plan" hidden></div>
-      <div class="prep-groups" id="prep-groups"></div>
+      <div class="progress">
+        <div class="bar" aria-hidden="true"><span id="prep-bar"></span></div>
+        <span class="meta" id="prep-meta"></span>
+      </div>
+      <ul class="prep-list" id="prep-up"></ul>
+      <button class="text-btn" id="prep-all" type="button">See all</button>
       <p class="note" id="prep-note" hidden></p>
     </section>
 
-    <section class="card links" aria-labelledby="links-title">
-      <h2 id="links-title">Quick links</h2>
-      <ul class="chips" id="link-list"></ul>
+    <section class="panel library" aria-labelledby="lib-title">
+      <header class="panel-head">
+        <h2 id="lib-title">Library</h2>
+      </header>
+      <ul class="lib" id="library"></ul>
+      <p class="note" id="library-note" hidden></p>
     </section>
+
+    <nav class="dock" aria-label="Quick links">
+      <ul id="link-list"></ul>
+    </nav>
   </main>
+
+  <dialog class="sheet" id="prep-sheet" aria-labelledby="sheet-title">
+    <header class="panel-head">
+      <h2 id="sheet-title">Assessment prep</h2>
+      <div class="head-right">
+        <span class="meta" id="sheet-meta"></span>
+        <button class="open-btn" id="prep-close" type="button">Close</button>
+      </div>
+    </header>
+    <div class="info-panel" id="prep-plan" hidden></div>
+    <div class="prep-groups" id="prep-groups"></div>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/readme/banner.svg" width="100%" alt="Home. A private new tab for Chrome, ordered by urgency: deadlines first, then the job hunt, a seven-day calendar, a library, assessment prep and quick links. No extension permissions; the page makes no network calls.">
+  <img src=".github/readme/banner.svg" width="100%" alt="Home. A private new tab for Chrome on one screen, ordered by urgency: what is due next, the week ahead, the job hunt, assessment prep, a library and quick links. No extension permissions; the page makes no network calls.">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/static/v1?label=framework&message=none&color=2A2140&labelColor=0B0A11&style=flat-square" alt="No framework">
 </p>
 
-A private, minimal new tab page for Chrome: deadlines, a job hunt summary, a seven-day calendar agenda, a library of practice and thesis artifacts, assessment prep and quick links. No framework, no accounts, no tracking, no extension permissions. The page reads only local files; a separate script keeps the calendar file current.
+A private new tab page for Chrome that fits on one screen: what is due next, the week ahead (deadlines and calendar on one grid), the job hunt, assessment prep, a library of practice, thesis and data links, and a dock of quick links. No framework, no accounts, no tracking, no extension permissions. The page reads only local files; a separate script keeps the calendar file current.
 
 ## Install
 
@@ -23,7 +23,7 @@ A private, minimal new tab page for Chrome: deadlines, a job hunt summary, a sev
 | File | What it holds | How it is made |
 |---|---|---|
 | `js/data.js` | application log, deadlines, job summary | `python3 tools/build_data.py --csv <applications.csv> --summary <dashboard-summary.json>` |
-| `data/deadlines.json` | deadlines | by hand; start from `data/deadlines.example.json` |
+| `data/deadlines.json` | deadlines | by hand; start from `data/deadlines.example.json`. Fields: `title`, `date`, optional `time` ("11:59 PM"), `note`, `short` (name for the week grid), `open: true` (still owed after its date: shows as overdue), `app` (ties it to an application in the job dashboard) |
 | `data/calendar.json` | the next two weeks of events from every calendar the account can see | `tools/fetch_calendar.py`; shape in `data/calendar.example.json` |
 
 ### Live calendar
@@ -45,25 +45,29 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.tanishk.newtab-calen
 
 If the repository lives under `~/Documents`, the python binary needs Full Disk Access. Logs go to `~/Library/Logs/com.tanishk.newtab-calendar.*`. The calendar card says when it last synced and warns after three hours.
 
-## Design
+## Design (v3, "one glance", 2026-12-16)
 
-- **Palette:** deep violet and midnight blue with soft wine and gold light behind glass, ivory text, and one metal (muted gold) for accents, hairline edges and the primary action.
-- **Type:** Didot (Bodoni 72 and Baskerville as fallbacks, all built into macOS) for display only: greeting, clock, card titles and large numerals. Everything you read is SF Pro. Labels are small tracked capitals.
-- **Panels:** tinted glass. Each card family owns one hue (`--t` in `styles.css`); the edge is a gold hairline.
-- **One tile language:** deadlines, calendar events, job rows and library entries are all bounded rounded rectangles, so every item has a visible edge. Calendar events carry a color bar by source.
-- **Hierarchy:** deadlines first and largest (the closer the date, the brighter the tile), then the job hunt beside the calendar, then the library, assessment prep and quick links.
+- **One screen.** Built for a 1440 x 820 Chrome window: header, two rows of panels, a dock. Lists fit their panel by whole rows (`fit()` in `js/ui.js`), so nothing shows half cut, and a busy day ends in "+n more". Short or narrow windows scroll and stack instead of squeezing.
+- **Colour means one thing everywhere:** gold = due, blue = calendar, violet = job hunt, rose = study. A deadline is gold in Next and gold on its day in the week. The four mark colours (`#b8902f`, `#2fa3c8`, `#9a86f2`, `#c8577f`) pass a colour-blind and contrast check as a set on the dark surface; each kind also carries a text or shape cue.
+- **Urgency first.** Next leads with one hero countdown (brighter as it nears, with hours and minutes left inside two days), then as many of the following deadlines as fit. Items marked `open` that passed their date sit in a rose Overdue strip above it.
+- **One timeline.** This week joins deadlines (gold chips) and calendar events (bar coloured by source: NYU blue, personal rose, TA gold) on a seven-day grid, today first.
+- **Type:** Didot (Bodoni 72 and Big Caslon as fallbacks, built into macOS) for display only: greeting, clock, panel titles, big numerals. Everything you read is SF Pro.
+- **Sky:** four slow aurorae in the four content colours, film grain and a vignette on near black. Motion stops under Reduce Motion.
+- **Freshness:** the header says when the calendar and the job data last updated, and turns rose when either is stale or a job check failed.
+- The previous design (royal glass, long scroll) is on the `home-v2-royal` branch.
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
 | `newtab.html`, `styles.css` | page and design system |
-| `js/app.js` | greeting, clock, `J` shortcut, wiring |
-| `js/jobs.js` | job hunt: counts, in motion, ready to submit, deep links into the job dashboard |
-| `js/calendar.js` | agenda from `data/calendar.json`, refreshed every minute |
-| `js/deadlines.js` | upcoming deadlines |
-| `js/prep.js` | assessment prep card |
-| `js/links.js` | library tiles and quick links (edit the two lists at the top) |
+| `js/app.js` | greeting, clock, source freshness, `J` shortcut, wiring |
+| `js/ui.js` | shared helpers: dates, data loading, `fit()` |
+| `js/deadlines.js` | Next: overdue strip, hero countdown, the following deadlines |
+| `js/calendar.js` | This week: deadlines and `data/calendar.json` on a seven-day grid, refreshed every minute |
+| `js/jobs.js` | Job hunt: counts, in motion, ready to submit, deep links into the job dashboard |
+| `js/prep.js` | Assessment prep: progress and up next in the panel, the whole plan in a sheet |
+| `js/links.js` | Library shelf and the quick-link dock (edit the two lists at the top) |
 | `js/open.js` | opening web and `file://` links, with the file-access hint |
 | `tools/build_data.py` | builds `js/data.js` |
 | `tools/fetch_calendar.py` | live calendar fetch, with `test_fetch_calendar.py` and a launchd plist |

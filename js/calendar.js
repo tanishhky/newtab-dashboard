@@ -1,32 +1,19 @@
-// Calendar agenda for the next seven days, read from data/calendar.json.
-// That file is written by tools/fetch_calendar.py (see data/calendar.example.json for the shape).
-// The page says when it was last synced, so a stale agenda never passes for a live one.
+// This week: seven day columns, today first. Deadlines sit on their day as gold chips; calendar
+// events (data/calendar.json, written every 10 minutes by tools/fetch_calendar.py) sit beside
+// them with a bar coloured by source. Re-read every minute and when the tab comes back.
+
+import { el, parseDay, startOfDay, addDays, sameDay, daysUntil, fmtTime, loadData, reportSource, fit, onLayout } from "./ui.js";
 
 const CALENDAR_URL = "https://calendar.google.com/calendar/r?authuser=ty2766@nyu.edu";
 const DAYS = 7;
-const MAX_ROWS = 9;
 const STALE_HOURS = 3;
 const REFRESH_MS = 60_000;
 
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-
-function localDate(iso) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d);
-}
+let deadlines = [];
 
 // All-day events carry plain dates (end exclusive); timed events carry offsets.
 function normalize(raw) {
-  if (raw.allDay) return { ...raw, from: localDate(raw.start), to: localDate(raw.end || raw.start) };
+  if (raw.allDay) return { ...raw, from: parseDay(raw.start), to: parseDay(raw.end || raw.start) };
   return { ...raw, from: new Date(raw.start), to: new Date(raw.end || raw.start) };
 }
 
@@ -36,116 +23,108 @@ function overlapsDay(event, day) {
   return event.from < next && (event.to > day || event.from >= day);
 }
 
-function clock(date) {
-  return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }).replace(" ", " ");
+// Bar colour by source: NYU calendar blue, personal rose, TA shifts gold.
+function source(event) {
+  if (/^TA\b/i.test(event.title)) return "src-ta";
+  if (/gmail\.com/i.test(event.calendar || "")) return "src-personal";
+  return "src-nyu";
 }
 
-function dayLabel(day, today) {
-  const diff = Math.round((day - today) / 86_400_000);
-  const date = day.toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  if (diff === 0) return ["Today", date];
-  if (diff === 1) return ["Tomorrow", date];
-  return [day.toLocaleDateString(undefined, { weekday: "long" }), date];
+// "11:59 PM" -> "11:59pm", "6:00 PM" -> "6pm": fits a narrow day column.
+function compactTime(time) {
+  return time.replace(/:00(?=\s*[ap]m)/i, "").replace(/\s*(am|pm)/i, (_, ap) => ap.toLowerCase());
 }
 
-// Colour bar by source: your NYU calendar (blue), personal (rose), TA shifts (gold).
-function accent(event) {
-  if (/^TA\b/i.test(event.title)) return "var(--gold)";
-  if (/gmail\.com/i.test(event.calendar || "")) return "#ff9ec4";
-  return "#8fb4ff";
-}
-
-function eventRow(event, now) {
-  const li = el("li", "ev");
-  li.style.setProperty("--evc", accent(event));
-  const live = !event.allDay && event.from <= now && now < event.to;
-  const past = !event.allDay && event.to <= now;
-  if (live) li.classList.add("is-live");
-  if (past) li.classList.add("is-past");
-
-  const time = el("div", "ev-time");
-  if (event.allDay) {
-    time.append(el("span", "ev-start", "All day"));
-  } else {
-    time.append(el("span", "ev-start", live ? "Now" : clock(event.from)), el("span", "ev-end", clock(event.to)));
-  }
-  const body = el("div", "row-main");
-  body.append(el("span", "row-title", event.title));
-  if (event.location) body.append(el("span", "row-sub", event.location));
-  li.append(time, body);
-  li.title = [event.title, event.location].filter(Boolean).join("\n");
+function deadlineChip(item) {
+  const li = el("li", "ev is-due");
+  li.append(el("span", "ev-time", item.time ? `Due ${compactTime(item.time)}` : "Due"), el("span", "ev-title", item.short || item.title));
+  li.title = [item.title, item.time, item.note].filter(Boolean).join("\n");
   return li;
 }
 
-function renderAgenda(events) {
-  const box = document.getElementById("agenda");
-  const now = new Date();
-  const today = startOfDay(now);
-  const inWindow = (e) => Array.from({ length: DAYS }, (_, i) => overlapsDay(e, addDays(today, i))).some(Boolean);
-  if (!events.some(inWindow)) {
-    box.replaceChildren(el("p", "empty", "Nothing on the calendar for the next seven days."));
-    return;
-  }
-  const parts = [];
-  let used = 0;
-  let hidden = 0;
-
-  for (let i = 0; i < DAYS; i += 1) {
-    const day = addDays(today, i);
-    const list = events
-      .filter((e) => overlapsDay(e, day))
-      .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.from - b.from);
-    if (!list.length && i > 0) continue;
-
-    const [name, date] = dayLabel(day, today);
-    const section = el("section", "day");
-    const head = el("h3", "day-head");
-    head.append(el("span", "day-name", name), el("span", "day-date", date));
-    section.append(head);
-
-    const rows = el("ul", "events");
-    if (!list.length) rows.append(el("li", "empty", "Nothing scheduled."));
-    for (const event of list) {
-      if (used >= MAX_ROWS) {
-        hidden += 1;
-        continue;
-      }
-      rows.append(eventRow(event, now));
-      used += 1;
-    }
-    section.append(rows);
-    parts.push(section);
-  }
-
-  if (hidden) parts.push(el("p", "more-line", `+${hidden} more this week`));
-  box.replaceChildren(...parts);
+function eventChip(event, now) {
+  const li = el("li", `ev ${source(event)}`);
+  const live = !event.allDay && event.from <= now && now < event.to;
+  if (live) li.classList.add("is-live");
+  if (!event.allDay && event.to <= now) li.classList.add("is-past");
+  li.append(el("span", "ev-time", event.allDay ? "All day" : live ? "Now" : fmtTime(event.from)), el("span", "ev-title", event.title));
+  li.title = [event.title, event.allDay ? "All day" : `${fmtTime(event.from)} to ${fmtTime(event.to)}`, event.location]
+    .filter(Boolean)
+    .join("\n");
+  return li;
 }
 
-function renderStamp(snapshot) {
-  const stamp = document.getElementById("cal-stamp");
+function renderWeek(events) {
+  const box = document.getElementById("week");
+  const now = new Date();
+  const today = startOfDay(now);
+  const cols = [];
+  let anything = false;
+  for (let i = 0; i < DAYS; i += 1) {
+    const day = addDays(today, i);
+    const dues = deadlines.filter((d) => sameDay(parseDay(d.date), day));
+    const evs = events
+      .filter((e) => overlapsDay(e, day))
+      .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.from - b.from);
+    const chips = [...dues.map(deadlineChip), ...evs.map((e) => eventChip(e, now))];
+    anything ||= chips.length > 0;
+
+    const col = el("section", `day${i === 0 ? " is-today" : ""}${day.getDay() % 6 === 0 ? " is-weekend" : ""}`);
+    if (dues.length) col.classList.add("has-due");
+    const head = el("header", "day-head");
+    head.append(
+      el("span", "day-name", i === 0 ? "Today" : day.toLocaleDateString("en-US", { weekday: "short" })),
+      el("span", "day-num", String(day.getDate())),
+    );
+    const list = el("ul", "day-list");
+    list.append(...chips);
+    if (!chips.length) list.append(el("li", "ev-free", i === 0 ? "Clear" : ""));
+    col.append(head, list);
+    cols.push(col);
+  }
+  box.replaceChildren(...cols);
+  box.classList.toggle("is-quiet", !anything);
+  fitDays();
+}
+
+// A busy day shows what fits, then "+n more" (hover it for the rest).
+function fitDays() {
+  for (const list of document.querySelectorAll("#week .day-list")) {
+    list.querySelector(".ev-more")?.remove();
+    const chips = [...list.querySelectorAll(".ev")];
+    if (!fit(list)) continue;
+    const more = el("li", "ev-more");
+    list.append(more);
+    fit(list, { keepLast: true });
+    const rest = chips.filter((c) => c.hidden);
+    more.textContent = `+${rest.length} more`;
+    more.title = rest.map((c) => c.title.split("\n")[0]).join("\n");
+  }
+}
+
+function stamp(snapshot) {
+  const box = document.getElementById("cal-stamp");
   if (!snapshot.generated) return;
   const made = new Date(snapshot.generated.replace(" ", "T"));
-  const hours = (Date.now() - made.getTime()) / 3_600_000;
-  const when = made.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-  const late = hours > STALE_HOURS;
-  stamp.textContent = late
-    ? `Last synced ${when}. The calendar job has stopped, or this is a one-off snapshot.`
-    : `Synced ${when}${snapshot.live ? "" : " (snapshot)"}`;
-  stamp.classList.toggle("warn", late);
+  const late = (Date.now() - made.getTime()) / 3_600_000 > STALE_HOURS;
+  reportSource("Calendar", { at: made, stale: late, live: snapshot.live !== false });
+  box.hidden = !late;
+  if (late) {
+    const when = made.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    box.textContent = `Calendar last synced ${when}. The sync job has stopped; run tools/fetch_calendar.py --auth to sign in again.`;
+  }
 }
 
 async function loadAndRender() {
-  const box = document.getElementById("agenda");
   try {
     const response = await fetch("data/calendar.json", { cache: "no-store" });
     if (!response.ok) throw new Error("missing");
     const snapshot = await response.json();
-    renderAgenda((snapshot.events || []).map(normalize));
-    renderStamp(snapshot);
+    renderWeek((snapshot.events || []).map(normalize));
+    stamp(snapshot);
   } catch {
-    box.replaceChildren(
-      el("p", "empty", "No calendar data yet. Run tools/fetch_calendar.py --auth once, or copy data/calendar.example.json to data/calendar.json."),
-    );
+    renderWeek([]);
+    reportSource("Calendar", { missing: true });
   }
 }
 
@@ -156,9 +135,10 @@ export async function initCalendar() {
     link.target = "_blank";
     link.rel = "noopener";
   }
+  const data = await loadData();
+  deadlines = (data.deadlines ?? []).filter((d) => daysUntil(d.date) >= 0);
   await loadAndRender();
-  // Live: the fetch job rewrites data/calendar.json every 10 minutes; re-read it every minute
-  // and whenever the tab comes back into view, so "Now" and the day boundaries stay right too.
+  onLayout(fitDays, document.getElementById("week"));
   setInterval(loadAndRender, REFRESH_MS);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) loadAndRender();
