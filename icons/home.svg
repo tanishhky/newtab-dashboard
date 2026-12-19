@@ -1,18 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Home: the portfolio site's Prussian tile and blueprint grid, with its four-colour key as the
+       four kinds on the page (amber due, blue calendar, claret job hunt, green study). -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4b50e6"/>
-      <stop offset="0.6" stop-color="#2b6fc4"/>
-      <stop offset="1" stop-color="#11a9b2"/>
-    </linearGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
-    </linearGradient>
-    <clipPath id="tile"><rect width="128" height="128" rx="30"/></clipPath>
+    <clipPath id="tile"><rect width="128" height="128" rx="28"/></clipPath>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path d="M16 0H0V16" fill="none" stroke="#a9cfff" stroke-opacity="0.14" stroke-width="1"/>
+    </pattern>
   </defs>
-  <rect width="128" height="128" rx="30" fill="url(#bg)"/>
-  <circle cx="30" cy="104" r="34" fill="#c8478a" opacity="0.45" clip-path="url(#tile)"/>
-  <rect x="28" y="28" width="72" height="72" rx="20" fill="url(#glass)" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2.5"/>
-  <circle cx="82" cy="82" r="12" fill="#ffd479"/>
+  <rect width="128" height="128" rx="28" fill="#0f2b4c"/>
+  <rect width="128" height="128" fill="url(#grid)" clip-path="url(#tile)"/>
+  <rect x="26" y="26" width="34" height="34" rx="7" fill="#fb8b1e"/>
+  <rect x="68" y="26" width="34" height="34" rx="7" fill="#86bdff"/>
+  <rect x="26" y="68" width="34" height="34" rx="7" fill="#e9a99f"/>
+  <rect x="68" y="68" width="34" height="34" rx="7" fill="#85cfa8"/>
 </svg>
