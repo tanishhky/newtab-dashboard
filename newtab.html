@@ -3,22 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light dark">
   <title>Home</title>
   <link rel="icon" type="image/svg+xml" href="icons/home.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/home-32.png">
+  <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Night sky: four slow aurorae in the four content colours, film grain, a vignette. -->
-  <div class="sky" aria-hidden="true">
-    <span class="aur a1"></span>
-    <span class="aur a2"></span>
-    <span class="aur a3"></span>
-    <span class="aur a4"></span>
-    <span class="grain"></span>
-  </div>
-
   <main class="shell">
     <header class="top">
       <div class="hello">
@@ -31,7 +25,7 @@
       </div>
     </header>
 
-    <!-- Gold: what is due. One hero, then the next few. -->
+    <!-- Amber: what is due. One hero, then the next few. -->
     <section class="panel next" aria-labelledby="next-title">
       <header class="panel-head">
         <h2 id="next-title">Next</h2>
@@ -52,7 +46,7 @@
       <p class="stamp warn" id="cal-stamp" hidden></p>
     </section>
 
-    <!-- Violet: the job hunt. -->
+    <!-- Claret: the job hunt. -->
     <section class="panel jobs" aria-labelledby="jobs-title">
       <header class="panel-head">
         <h2 id="jobs-title">Job hunt</h2>
@@ -75,7 +69,7 @@
       <p class="note" id="jobs-note" hidden></p>
     </section>
 
-    <!-- Rose: study. Prep up next here, the whole plan in a sheet. -->
+    <!-- Green: study. Prep up next here, the whole plan in a sheet. -->
     <section class="panel prep" aria-labelledby="prep-title">
       <header class="panel-head">
         <div class="head-left">

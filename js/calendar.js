@@ -1,4 +1,4 @@
-// This week: seven day columns, today first. Deadlines sit on their day as gold chips; calendar
+// This week: seven day columns, today first. Deadlines sit on their day as amber chips; calendar
 // events (data/calendar.json, written every 10 minutes by tools/fetch_calendar.py) sit beside
 // them with a bar coloured by source. Re-read every minute and when the tab comes back.
 
@@ -23,7 +23,7 @@ function overlapsDay(event, day) {
   return event.from < next && (event.to > day || event.from >= day);
 }
 
-// Bar colour by source: NYU calendar blue, personal rose, TA shifts gold.
+// Bar colour by source: NYU calendar blue, TA shifts green, personal neutral.
 function source(event) {
   if (/^TA\b/i.test(event.title)) return "src-ta";
   if (/gmail\.com/i.test(event.calendar || "")) return "src-personal";

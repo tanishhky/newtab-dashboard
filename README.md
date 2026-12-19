@@ -45,22 +45,25 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.tanishk.newtab-calen
 
 If the repository lives under `~/Documents`, the python binary needs Full Disk Access. Logs go to `~/Library/Logs/com.tanishk.newtab-calendar.*`. The calendar card says when it last synced and warns after three hours.
 
-## Design (v3, "one glance", 2026-12-16)
+## Design (v4, the site's language, 2026-12-19)
 
-- **One screen.** Built for a 1440 x 820 Chrome window: header, two rows of panels, a dock. Lists fit their panel by whole rows (`fit()` in `js/ui.js`), so nothing shows half cut, and a busy day ends in "+n more". Short or narrow windows scroll and stack instead of squeezing.
-- **Colour means one thing everywhere:** gold = due, blue = calendar, violet = job hunt, rose = study. A deadline is gold in Next and gold on its day in the week. The four mark colours (`#b8902f`, `#2fa3c8`, `#9a86f2`, `#c8577f`) pass a colour-blind and contrast check as a set on the dark surface; each kind also carries a text or shape cue.
-- **Urgency first.** Next leads with one hero countdown (brighter as it nears, with hours and minutes left inside two days), then as many of the following deadlines as fit. Items marked `open` that passed their date sit in a rose Overdue strip above it.
-- **One timeline.** This week joins deadlines (gold chips) and calendar events (bar coloured by source: NYU blue, personal rose, TA gold) on a seven-day grid, today first.
-- **Type:** Didot (Bodoni 72 and Big Caslon as fallbacks, built into macOS) for display only: greeting, clock, panel titles, big numerals. Everything you read is SF Pro.
-- **Sky:** four slow aurorae in the four content colours, film grain and a vignette on near black. Motion stops under Reduce Motion.
-- **Freshness:** the header says when the calendar and the job data last updated, and turns rose when either is stale or a job check failed.
-- The previous design (royal glass, long scroll) is on the `home-v2-royal` branch.
+The page now speaks the language of [tanishkyadav.me](https://www.tanishkyadav.me): its type, its Cyanotype colours, its flat cards. The layout and behaviour of v3 are unchanged.
+
+- **One screen.** Built for a 1440 x 820 Chrome window: masthead, two rows of panels, a dock. Lists fit their panel by whole rows (`fit()` in `js/ui.js`), so nothing shows half cut, and a busy day ends in "+n more". Short or narrow windows scroll and stack instead of squeezing.
+- **Type:** the site's three faces, bundled in `fonts/` (SIL Open Font License, licences beside them), so nothing loads from the network. Newsreader for display (greeting, clock, panel titles, big numerals), Inter for everything read, JetBrains Mono for labels, times and small numbers.
+- **Surfaces:** the site's Prussian blueprint masthead over paper in light mode and navy in dark mode, following the system setting as the site does. Flat cards with hairline rules and a 14px radius; every item is a bounded tile. No glass, no animated background.
+- **Colour means one kind everywhere,** taken from the site's four-colour key: amber = due, blue = calendar, claret = job hunt, green = study. Each panel wears its kind as a 3px top edge, like the site's stat strip; a deadline is amber in Next and amber on its day in the week. Vermilion, the site's mark colour, is kept for warnings (overdue, stale sources). The mark colours were stepped from the site's palette until they pass a colour-blind and contrast check as a set on both surfaces (light `#C9690C` `#085491` `#86304A` `#2D9C70` on `#FCFBF8`, dark `#DC8818` `#4B99D7` `#CE6489` `#2F8247` on `#0E1D31`); each kind also carries a text or shape cue.
+- **Urgency first.** Next leads with one hero countdown (amber as it nears, with hours and minutes left inside two days), then as many of the following deadlines as fit. Items marked `open` that passed their date sit in a vermilion Overdue strip above it.
+- **One timeline.** This week joins deadlines (amber chips) and calendar events (bar coloured by source: NYU blue, TA green, personal neutral) on a seven-day grid, today first.
+- **Freshness:** the masthead says when the calendar and the job data last updated, and turns vermilion when either is stale or a job check failed.
+- Earlier designs stay on branches: v3 "one glance" (Didot, aurora glass) on `home-v3`, v2 (royal glass, long scroll) on `home-v2-royal`.
 
 ## Layout
 
 | Path | Purpose |
 |---|---|
 | `newtab.html`, `styles.css` | page and design system |
+| `fonts/` | Newsreader, Inter and JetBrains Mono (latin subsets, woff2) with their OFL licences |
 | `js/app.js` | greeting, clock, source freshness, `J` shortcut, wiring |
 | `js/ui.js` | shared helpers: dates, data loading, `fit()` |
 | `js/deadlines.js` | Next: overdue strip, hero countdown, the following deadlines |
