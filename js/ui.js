@@ -1,5 +1,17 @@
 // Small helpers shared by every panel.
 
+// A Lucide icon from the sprite at the top of newtab.html: icon("calendar").
+const SVG = "http://www.w3.org/2000/svg";
+export function icon(name, className = "ic") {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", className);
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG, "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
 export function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;

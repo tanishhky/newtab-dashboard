@@ -31,18 +31,20 @@ launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.tanishk.newtab-calen
 
 The job runs every ten minutes. Like the other agents, it needs Full Disk Access on the python binary to read `~/Documents`; logs go to `~/Library/Logs/com.tanishk.newtab-calendar.*`. The calendar card says when it last synced and warns after three hours.
 
-## Design (v4, the site's language, 2026-12-19)
+## Design (v5, three themes and icons, 2026-12-19)
 
-The page now speaks the language of [tanishkyadav.me](https://www.tanishkyadav.me): its type, its Cyanotype colours, its flat cards. The layout and behaviour of v3 are unchanged.
+One layout, three looks, chosen with the switch at the top right of the masthead (or `T` to cycle). The choice is kept in `localStorage`; Auto follows the macOS appearance.
 
+- **Light and Dark: the site's language.** The page speaks the language of [tanishkyadav.me](https://www.tanishkyadav.me): Newsreader for display (greeting, clock, panel titles, big numerals), Inter for everything read, JetBrains Mono for labels, times and small numbers; the Prussian blueprint masthead over paper (Light) or navy (Dark); flat cards with hairline rules and a 14px radius.
+- **Terminal: a Bloomberg-style screen.** Black, all mono, square edges, amber for the interface's own labels and white for data, a function code on every panel (DUE, CAL, JOBS, PREP, LIB) in the kind's colour, an amber command-line masthead with a block cursor, a function-key row for the dock, and reverse video on hover.
+- **Icons:** Lucide line icons (ISC licence in `icons/LUCIDE-LICENSE.txt`) from one sprite at the top of `newtab.html`, drawn with `icon("name")` from `js/ui.js`: on panel titles, buttons, the source line, job counts, prep groups, library tiles (by kind: artifact, PDF, local) and the dock. Lucide has no brand marks, so GitHub and LinkedIn use generic icons.
 - **One screen.** Built for a 1440 x 820 Chrome window: masthead, two rows of panels, a dock. Lists fit their panel by whole rows (`fit()` in `js/ui.js`), so nothing shows half cut, and a busy day ends in "+n more". Short or narrow windows scroll and stack instead of squeezing.
-- **Type:** the site's three faces, bundled in `fonts/` (SIL Open Font License, licences beside them), so nothing loads from the network. Newsreader for display (greeting, clock, panel titles, big numerals), Inter for everything read, JetBrains Mono for labels, times and small numbers.
-- **Surfaces:** the site's Prussian blueprint masthead over paper in light mode and navy in dark mode, following the system setting as the site does. Flat cards with hairline rules and a 14px radius; every item is a bounded tile. No glass, no animated background.
-- **Colour means one kind everywhere,** taken from the site's four-colour key: amber = due, blue = calendar, claret = job hunt, green = study. Each panel wears its kind as a 3px top edge, like the site's stat strip; a deadline is amber in Next and amber on its day in the week. Vermilion, the site's mark colour, is kept for warnings (overdue, stale sources). The mark colours were stepped from the site's palette until they pass a colour-blind and contrast check as a set on both surfaces (light `#C9690C` `#085491` `#86304A` `#2D9C70` on `#FCFBF8`, dark `#DC8818` `#4B99D7` `#CE6489` `#2F8247` on `#0E1D31`); each kind also carries a text or shape cue.
-- **Urgency first.** Next leads with one hero countdown (amber as it nears, with hours and minutes left inside two days), then as many of the following deadlines as fit. Items marked `open` that passed their date sit in a vermilion Overdue strip above it.
-- **One timeline.** This week joins deadlines (amber chips) and calendar events (bar coloured by source: NYU blue, TA green, personal neutral) on a seven-day grid, today first.
-- **Freshness:** the masthead says when the calendar and the job data last updated, and turns vermilion when either is stale or a job check failed.
-- Earlier designs stay on branches: v3 "one glance" (Didot, aurora glass) on `home-v3`, v2 (royal glass, long scroll) on `home-v2-royal`.
+- **Colour means one kind everywhere.** Light and Dark use the site's four-colour key: amber = due, blue = calendar, claret = job hunt, green = study, vermilion for warnings (light `#C9690C` `#085491` `#86304A` `#2D9C70` on `#FCFBF8`, dark `#DC8818` `#4B99D7` `#CE6489` `#2F8247` on `#0E1D31`). Terminal uses yellow `#FBD530` = due, blue `#5590F3`, magenta `#CD509F`, green `#43CBA4` on `#0A0A0A`, red for warnings. Each set passes a colour-blind and contrast check (Terminal's yellow and green sit above the chart lightness band on purpose, since a terminal is bright on black); each kind also carries a text or icon cue.
+- **Urgency first.** Next leads with one hero countdown (in the due colour as it nears, with hours and minutes left inside two days), then as many of the following deadlines as fit. Items marked `open` that passed their date sit in an Overdue strip above it.
+- **One timeline.** This week joins deadlines (due-coloured chips) and calendar events (bar coloured by source: NYU blue, TA green, personal neutral) on a seven-day grid, today first.
+- **Fonts and network:** the three faces are bundled in `fonts/` (SIL Open Font License, licences beside them); the page makes no network calls.
+- **Freshness:** the masthead says when the calendar and the job data last updated, and turns to the warning colour when either is stale or a job check failed.
+- Earlier designs stay on branches: v4 (site language, no icons) on `home-v4-site`, v3 "one glance" (Didot, aurora glass) on `home-v3`, v2 (royal glass, long scroll) on `home-v2-royal`.
 
 ## Layout
 
@@ -50,8 +52,9 @@ The page now speaks the language of [tanishkyadav.me](https://www.tanishkyadav.m
 |---|---|
 | `newtab.html`, `styles.css` | page and design system |
 | `fonts/` | Newsreader, Inter and JetBrains Mono (latin subsets, woff2) with their OFL licences |
-| `js/app.js` | greeting, clock, source freshness, `J` shortcut, wiring |
-| `js/ui.js` | shared helpers: dates, data loading, `fit()` |
+| `js/theme.js` | sets the theme before first paint (plain script in `<head>`) |
+| `js/app.js` | greeting, clock, source freshness, theme switch, `J` and `T` shortcuts, wiring |
+| `js/ui.js` | shared helpers: dates, data loading, `fit()`, `icon()` |
 | `js/deadlines.js` | Next: overdue strip, hero countdown, the following deadlines |
 | `js/calendar.js` | This week: deadlines and `data/calendar.json` on a seven-day grid, refreshed every minute |
 | `js/jobs.js` | Job hunt: counts, in motion, ready to submit, deep links into the job dashboard |
@@ -70,6 +73,6 @@ python3 -m http.server 8000   # then open http://localhost:8000/newtab.html
 
 ## Keyboard
 
-`J` opens the job dashboard in this tab (`Shift+J` or Cmd-click for a new tab).
+`J` opens the job dashboard in this tab (`Shift+J` or Cmd-click for a new tab). `T` cycles the theme: Auto, Light, Dark, Terminal.
 
 The earlier Interstellar version (timer, tasks, inbox, soundscape) is on the `interstellar-current` branch.

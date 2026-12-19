@@ -3,7 +3,7 @@
 // regenerates on every rebuild, so this panel is as fresh as the dashboard itself.
 
 import { openUrl, modifierNewTab } from "./open.js";
-import { el, parseDay, fmtDay, loadData, reportSource, fit, onLayout } from "./ui.js";
+import { el, icon, parseDay, fmtDay, loadData, reportSource, fit, onLayout } from "./ui.js";
 
 const MOTION = 4; // as many as fit
 const READY = 4;
@@ -48,17 +48,19 @@ function moreRow(text, onActivate) {
 
 function renderStats() {
   const tiles = [
-    ["To submit", jobs.toSubmit, "pipeline/ready"],
-    ["In motion", jobs.inMotion, "pipeline/active"],
-    ["New leads", jobs.newLeads, "leads/new"],
-    ["Follow up", jobs.followUps, "pipeline/waiting"],
+    ["To submit", jobs.toSubmit, "pipeline/ready", "send"],
+    ["In motion", jobs.inMotion, "pipeline/active", "activity"],
+    ["New leads", jobs.newLeads, "leads/new", "sparkles"],
+    ["Follow up", jobs.followUps, "pipeline/waiting", "reply"],
   ];
   document.getElementById("jobs-stats").replaceChildren(
-    ...tiles.map(([label, value, hash]) => {
+    ...tiles.map(([label, value, hash, glyph]) => {
       const tile = el("button", `stat${value ? "" : " is-zero"}`);
       tile.type = "button";
       tile.title = `Open ${label.toLowerCase()} in the dashboard`;
-      tile.append(el("dd", null, String(value ?? 0)), el("dt", null, label));
+      const dt = el("dt", null, label);
+      dt.prepend(icon(glyph));
+      tile.append(el("dd", null, String(value ?? 0)), dt);
       tile.addEventListener("click", (event) => openJobs(hash, modifierNewTab(event)));
       return tile;
     }),
