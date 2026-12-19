@@ -4,7 +4,7 @@
 // Time figures are planning estimates for one pass at a steady pace, not measured.
 
 import { openUrl } from "./open.js";
-import { fit, onLayout } from "./ui.js";
+import { fit, icon, onLayout } from "./ui.js";
 
 // Tick marks only. localStorage works on an extension page and needs no permission.
 const load = (key, fallback) => {
@@ -127,6 +127,7 @@ const ITEMS = [
 ];
 
 const GROUPS = ["Speed", "Probability", "Trading", "Logic", "Coding"];
+const GROUP_ICON = { Speed: "zap", Probability: "dices", Trading: "chart-candlestick", Logic: "puzzle", Coding: "code" };
 
 const PLAN = {
   purpose: "A single place to work through the topics that quant online assessments test, in the order that pays off fastest, using material you already own where possible.",
@@ -171,7 +172,8 @@ function toggleInfo(button, panel) {
 }
 
 function infoButton(label, panel) {
-  const btn = el("button", "info-btn", "i");
+  const btn = el("button", "info-btn");
+  btn.append(icon("info"));
   btn.type = "button";
   btn.setAttribute("aria-label", label);
   btn.setAttribute("aria-expanded", "false");
@@ -242,13 +244,15 @@ function renderAll() {
 
   const up = document.getElementById("prep-up");
   up.replaceChildren(...(left.length ? left.slice(0, UP_NEXT).map(compactItem) : [el("li", "empty", "Every item ticked. Keep the daily drill going.")]));
-  document.getElementById("prep-all").textContent = `See all ${ITEMS.length}, with why and how`;
+  document.getElementById("prep-all-text").textContent = `See all ${ITEMS.length}, with why and how`;
   fit(up);
 
   document.getElementById("prep-groups").replaceChildren(
     ...GROUPS.map((name) => {
       const section = el("div", "prep-group");
-      section.append(el("h3", "label", name));
+      const label = el("h3", "label", name);
+      label.prepend(icon(GROUP_ICON[name] || "target"));
+      section.append(label);
       const list = el("ul", "prep-list");
       list.append(...ITEMS.filter((i) => i.group === name).map(fullItem));
       section.append(list);

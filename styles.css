@@ -1,15 +1,19 @@
-/* Home, v4: the portfolio site's language (tanishkyadav.me, "Cyanotype" room).
-   - Same one-screen layout as v3: what is due, the week, the job hunt, study.
-   - Type is the site's: Newsreader for display (greeting, clock, panel titles, big numerals),
-     Inter for everything read, JetBrains Mono for labels, times and small numbers. The three
-     fonts ship in fonts/ (SIL OFL), so nothing loads from the network.
-   - Colour is the site's: a Prussian blueprint masthead over paper (light) or navy (dark),
-     following the system setting like the site. Flat cards, hairline rules, 14px radius.
-   - Colour means one kind everywhere, drawn from the site's four-colour key:
-     amber = due, blue = calendar, claret = job hunt, green = study. Vermilion (the site's
-     "mark") is kept for warnings: overdue, stale sources. Mark colours pass the dataviz
-     colour-blind and contrast check as a set on both surfaces; every kind also has a text cue.
-   - No dashes in any UI text. */
+/* Home, v5: three themes, one layout, icons throughout.
+   - Light and Dark: the portfolio site's language (tanishkyadav.me, "Cyanotype" room): Newsreader
+     display, Inter text, JetBrains Mono labels; a Prussian blueprint masthead over paper or navy;
+     flat cards, hairline rules, 14px radius. Kinds from the site's four-colour key: amber due,
+     blue calendar, claret job hunt, green study; vermilion for warnings.
+   - Terminal: a Bloomberg-style screen. Black, all mono, square edges, amber for the interface's
+     own labels, white for data, function codes on every panel (DUE, CAL, JOBS, PREP, LIB),
+     reverse video on hover. Kinds: yellow due, blue calendar, magenta job hunt, green study;
+     red for warnings.
+   - The theme is set by js/theme.js before first paint: <html data-theme="light|dark|terminal">;
+     "auto" follows macOS. The switch sits in the masthead; T cycles.
+   - Kind mark colours pass the dataviz colour-blind and contrast check as a set on each surface
+     (Terminal's yellow and green sit above the chart lightness band on purpose: a terminal is
+     bright on black). Every kind also has a text or icon cue.
+   - Icons: Lucide line icons from the sprite in newtab.html. Fonts ship in fonts/ (SIL OFL).
+     Nothing loads from the network. No dashes in any UI text. */
 
 @font-face {
   font-family: "Newsreader";
@@ -63,8 +67,7 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
     /* Navy (the site's dark Cyanotype room). */
     --bg: #0A1626;
     --surface: #0E1D31;
@@ -85,7 +88,6 @@
     --study: #2F8247;  --study-tx: #85CFA8;
     --soft: 16%;
     color-scheme: dark;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -106,6 +108,19 @@ ul, ol { list-style: none; margin: 0; padding: 0; }
 ::selection { background: color-mix(in srgb, var(--cal) 24%, transparent); }
 :focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; border-radius: 4px; }
 .sheet :focus:not(:focus-visible) { outline: none; }
+
+/* Icons: Lucide line icons drawn from the sprite (stroke follows the text colour). */
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.ic {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 /* Kind tokens, set once per panel; everything inside reads --k (mark), --kt (text), --ks (soft). */
 .next { --k: var(--due);   --kt: var(--due-tx); }
@@ -207,10 +222,29 @@ h1 {
 .now { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
 .clock { font: 400 41px/1 var(--serif); letter-spacing: -0.01em; }
 .sources { display: flex; gap: 16px; font: 400 11px/1.2 var(--mono); letter-spacing: 0.02em; color: var(--ink-3); }
-.src { display: inline-flex; align-items: center; gap: 7px; }
-.src::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--key); }
-.src.is-stale { color: var(--mark); }
-.src.is-stale::before { background: var(--mark); }
+.src { display: inline-flex; align-items: center; gap: 6px; }
+.src .ic { width: 12px; height: 12px; color: var(--key); }
+.src.is-stale, .src.is-stale .ic { color: var(--mark); }
+.now-row { display: flex; align-items: center; gap: 16px; }
+
+/* Theme switch: a small segmented control on the masthead. */
+.theme-switch { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; border: 1px solid #2B4C76; }
+.theme-switch button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.theme-switch .ic { width: 13px; height: 13px; }
+.theme-switch button:hover { color: var(--ink); }
+.theme-switch button[aria-checked="true"] { background: rgb(169 207 255 / 0.18); color: var(--ink); }
 
 /* Panels: the site's cards, with the kind as a 3px top edge (like its stat strip) ----------- */
 
@@ -235,14 +269,21 @@ h1 {
   margin-bottom: 12px;
 }
 .panel-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   font: 500 23px/1.1 var(--serif);
   letter-spacing: -0.015em;
   white-space: nowrap;
 }
+.panel-head h2 .ic { width: 19px; height: 19px; stroke-width: 1.7; color: var(--kt); }
 .head-left, .head-right { display: flex; align-items: center; gap: 12px; }
 .meta { font: 400 11px/1.3 var(--mono); letter-spacing: 0.02em; color: var(--ink-3); }
 .label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 8px;
   font: 500 10.5px/1.2 var(--mono);
   letter-spacing: 0.06em;
@@ -254,11 +295,11 @@ h1 {
   display: inline-block;
   width: 7px;
   height: 7px;
-  margin-right: 8px;
   border-radius: 2px;
-  vertical-align: 0;
   background: var(--k);
 }
+.label:has(.ic)::before { display: none; }
+.label .ic { width: 13px; height: 13px; color: var(--kt); }
 .empty { color: var(--ink-3); font-size: 12.5px; padding: 6px 2px; }
 
 /* Buttons: the site's small pill buttons. */
@@ -279,6 +320,7 @@ h1 {
   transition: border-color 0.15s, background 0.15s;
 }
 .open-btn:hover { border-color: var(--ink-3); background: var(--tile); }
+.open-btn .ic { width: 14px; height: 14px; margin-left: -2px; color: var(--kt, var(--ink-2)); }
 kbd {
   font: 500 10px/1 var(--mono);
   padding: 2px 5px;
@@ -299,21 +341,26 @@ kbd {
   cursor: pointer;
 }
 .text-link:hover, .text-btn:hover { text-decoration-thickness: 2px; text-decoration-color: var(--mark); }
+.text-link, .text-btn { display: inline-flex; align-items: center; gap: 5px; }
+.text-link .ic, .text-btn .ic { width: 13px; height: 13px; }
 .text-btn { align-self: flex-start; margin-top: 10px; }
 
 .info-btn {
   appearance: none;
   flex: none;
-  width: 20px;
-  height: 20px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid var(--rule-2);
   background: transparent;
   color: var(--ink-3);
-  font: 500 12px/1 var(--serif);
   cursor: pointer;
 }
-.info-btn:hover, .info-btn[aria-expanded="true"] { border-color: var(--kt); color: var(--kt); }
+.info-btn .ic { width: 17px; height: 17px; stroke-width: 1.7; }
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--kt); }
 
 .note {
   display: flex;
@@ -381,7 +428,7 @@ kbd {
   font-size: 12.5px;
 }
 .overdue[hidden] { display: none; }
-.od-label { font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mark); }
+.od-label { display: inline-flex; align-items: center; gap: 6px; font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--mark); }
 .od-item { color: var(--ink-2); }
 .od-item strong { color: var(--ink); font-weight: 600; }
 
@@ -545,7 +592,8 @@ kbd {
 .stat + .stat { border-left: 1px solid var(--rule); }
 .stat:hover { background: var(--ks); }
 .stat dd { margin: 0; font: 400 32px/1 var(--serif); letter-spacing: -0.01em; }
-.stat dt { font-size: 12px; color: var(--ink-3); }
+.stat dt { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); }
+.stat dt .ic { width: 13px; height: 13px; color: var(--kt); }
 .stat.is-zero dd { color: var(--ink-4); }
 
 .job-lists { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-height: 0; }
@@ -610,8 +658,8 @@ kbd {
 .lib-link {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 1px;
+  align-items: center;
+  gap: 10px;
   padding: 7px 10px 7px 13px;
   border-radius: var(--radius-sm);
   text-decoration: none;
@@ -630,6 +678,8 @@ kbd {
   background: var(--k);
 }
 .lib-link:hover { border-color: var(--rule-2); background: var(--surface-2); }
+.lib-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.lib-ic { width: 16px; height: 16px; stroke-width: 1.7; color: var(--k); }
 .lib-title { font-size: 12.5px; line-height: 1.35; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-sub { font-size: 11px; line-height: 1.35; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -637,8 +687,10 @@ kbd {
 
 .dock ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .pill {
-  display: inline-block;
-  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--rule);
   background: var(--surface);
@@ -649,6 +701,8 @@ kbd {
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .pill:hover { border-color: var(--rule-2); background: var(--surface-2); color: var(--ink); }
+.pill .ic { width: 14px; height: 14px; color: var(--ink-3); }
+.pill:hover .ic { color: var(--ink); }
 
 /* Sheet: the whole prep plan ------------------------------------------------------------ */
 
@@ -673,3 +727,197 @@ kbd {
 .prep-info-body { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 12.5px; }
 .prep-info-body dt { font: 500 10px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
 .prep-info-body dd { margin: 0; color: var(--ink-2); }
+
+/* Terminal --------------------------------------------------------------------------------
+   A Bloomberg-style screen over the same markup: black, mono, square, amber chrome, white
+   data, a function code on every panel, reverse video on hover. */
+
+:root[data-theme="terminal"] {
+  --serif: var(--mono);
+  --sans: var(--mono);
+  --radius: 0;
+  --radius-sm: 0;
+  --amber: #FB8B1E;
+
+  --bg: #000000;
+  --surface: #0A0A0A;
+  --tile: #111111;
+  --surface-2: #1B1B1B;
+  --rule: #2A2A2A;
+  --rule-2: #3E3E3E;
+  --ink: #F2F2F2;
+  --ink-2: #C4C4C4;
+  --ink-3: #8E8E8E;
+  --ink-4: #5F5F5F;
+  --mark: #FF433D;
+  --shadow: none;
+
+  --due: #FBD530;    --due-tx: #FBD530;
+  --cal: #5590F3;    --cal-tx: #85B0FF;
+  --jobs: #CD509F;   --jobs-tx: #EC7CC4;
+  --study: #43CBA4;  --study-tx: #5FE0BA;
+  --soft: 15%;
+  color-scheme: dark;
+}
+[data-theme="terminal"] body { font-size: 12.5px; letter-spacing: 0; }
+[data-theme="terminal"] ::selection { background: var(--amber); color: #000; }
+[data-theme="terminal"] .ic { stroke-width: 2; }
+
+/* Masthead: the command line. */
+[data-theme="terminal"] .top {
+  --ink: #F2F2F2;
+  --ink-2: #C4C4C4;
+  --ink-3: #8E8E8E;
+  --key: #FB8B1E;
+  --mark: #FF433D;
+  padding: 12px 4px 12px;
+}
+[data-theme="terminal"] .top::before { background: #000; border-bottom: 1px solid var(--amber); }
+[data-theme="terminal"] .date { color: var(--amber); letter-spacing: 0.08em; }
+[data-theme="terminal"] .date::before { border-radius: 0; background: var(--amber); }
+[data-theme="terminal"] h1 {
+  font: 600 30px/1.1 var(--mono);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+[data-theme="terminal"] h1::after {
+  content: "";
+  display: inline-block;
+  width: 0.55em;
+  height: 0.85em;
+  margin-left: 0.25em;
+  vertical-align: -0.08em;
+  background: var(--amber);
+  animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { [data-theme="terminal"] h1::after { animation: none; } }
+[data-theme="terminal"] .clock { font: 500 32px/1 var(--mono); color: var(--amber); letter-spacing: 0; }
+[data-theme="terminal"] .sources { text-transform: uppercase; letter-spacing: 0.04em; }
+[data-theme="terminal"] .src .ic { color: var(--amber); }
+[data-theme="terminal"] .src.is-stale, [data-theme="terminal"] .src.is-stale .ic { color: var(--mark); }
+[data-theme="terminal"] .theme-switch { border-radius: 0; border-color: var(--rule-2); }
+[data-theme="terminal"] .theme-switch button { border-radius: 0; }
+[data-theme="terminal"] .theme-switch button[aria-checked="true"] { background: var(--amber); color: #000; }
+
+/* Panels: square windows with a title bar and a function code in the kind's colour. */
+[data-theme="terminal"] .panel {
+  padding: 0 12px 12px;
+  box-shadow: inset 0 2px 0 var(--k);
+}
+[data-theme="terminal"] .panel-head {
+  margin: 0 -12px 10px;
+  padding: 8px 12px 7px;
+  background: #111;
+  border-bottom: 1px solid var(--rule);
+}
+[data-theme="terminal"] .panel-head h2 {
+  gap: 8px;
+  font: 600 13px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+[data-theme="terminal"] .panel-head h2[data-fn]::before {
+  content: attr(data-fn);
+  padding: 2px 6px 1px;
+  background: var(--k);
+  color: #000;
+  font: 700 11px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+}
+[data-theme="terminal"] .panel-head h2 .ic { width: 15px; height: 15px; stroke-width: 2; }
+[data-theme="terminal"] .meta,
+[data-theme="terminal"] .label,
+[data-theme="terminal"] .day-name,
+[data-theme="terminal"] .then-unit,
+[data-theme="terminal"] .hero-unit,
+[data-theme="terminal"] .stat dt,
+[data-theme="terminal"] .prep-info-body dt { color: var(--amber); }
+[data-theme="terminal"] .label .ic,
+[data-theme="terminal"] .stat dt .ic { color: var(--amber); }
+[data-theme="terminal"] .label::before { border-radius: 0; }
+[data-theme="terminal"] .stat dt { text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.04em; }
+
+/* Controls: square keys; hover is reverse video. */
+[data-theme="terminal"] .open-btn,
+[data-theme="terminal"] .mini-btn {
+  border-radius: 0;
+  background: #161616;
+  border-color: var(--rule-2);
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+}
+[data-theme="terminal"] .open-btn:hover,
+[data-theme="terminal"] .mini-btn:hover { background: var(--amber); border-color: var(--amber); color: #000; }
+[data-theme="terminal"] .open-btn:hover .ic, [data-theme="terminal"] .open-btn:hover kbd { color: #000; border-color: #000; }
+[data-theme="terminal"] kbd { border-radius: 0; border-color: var(--amber); color: var(--amber); }
+[data-theme="terminal"] .text-link,
+[data-theme="terminal"] .text-btn { font: 600 11px/1.2 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
+[data-theme="terminal"] .text-link:hover,
+[data-theme="terminal"] .text-btn:hover { text-decoration-color: var(--amber); }
+[data-theme="terminal"] .tag { border-radius: 0; padding: 3px 6px; font: 600 9.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0; }
+[data-theme="terminal"] .info-btn { border-radius: 0; }
+[data-theme="terminal"] :focus-visible { outline-color: var(--amber); border-radius: 0; }
+
+/* Next. */
+[data-theme="terminal"] .hero-card { border-radius: 0; box-shadow: inset 3px 0 0 var(--k); }
+[data-theme="terminal"] .hero-num { font: 600 64px/0.95 var(--mono); letter-spacing: -0.04em; color: var(--ink); }
+[data-theme="terminal"] .hero-num.is-word { font-size: 28px; }
+[data-theme="terminal"] .is-hot .hero-num, [data-theme="terminal"] .is-soon .hero-num { color: var(--due); }
+[data-theme="terminal"] .hero-title { font: 600 17px/1.25 var(--mono); letter-spacing: 0; }
+[data-theme="terminal"] .hero-note { font-size: 12px; }
+[data-theme="terminal"] .hero-left::before { border-radius: 0; }
+[data-theme="terminal"] .then-num { font: 600 16px/1 var(--mono); }
+[data-theme="terminal"] .then-title { font-size: 12.5px; }
+[data-theme="terminal"] .overdue { border-radius: 0; }
+
+/* Week. */
+[data-theme="terminal"] .day { border-radius: 0; }
+[data-theme="terminal"] .day-num { font: 600 18px/1 var(--mono); }
+[data-theme="terminal"] .day.is-today .day-num { color: var(--cal-tx); }
+[data-theme="terminal"] .ev { border-radius: 0; }
+[data-theme="terminal"] .ev::before { border-radius: 0; }
+[data-theme="terminal"] .ev-title { font-size: 11.5px; }
+
+/* Job hunt. */
+[data-theme="terminal"] .stats { border-radius: 0; }
+[data-theme="terminal"] .stat dd { font: 600 26px/1 var(--mono); letter-spacing: -0.02em; }
+[data-theme="terminal"] .row-title { font-size: 12.5px; }
+[data-theme="terminal"] .row:hover,
+[data-theme="terminal"] .row:focus-visible,
+[data-theme="terminal"] .lib-link:hover { border-color: var(--amber); background: #1F1405; }
+
+/* Prep and library. */
+[data-theme="terminal"] .bar { border-radius: 0; }
+[data-theme="terminal"] .bar span { border-radius: 0; }
+[data-theme="terminal"] .prep-check { border-radius: 0; }
+[data-theme="terminal"] .prep-title { font-size: 12.5px; }
+[data-theme="terminal"] .lib-link::before { border-radius: 0; }
+[data-theme="terminal"] .lib-title { font-size: 12px; }
+[data-theme="terminal"] .lib-badge { display: none; }
+[data-theme="terminal"] .lib-link { gap: 8px; padding: 7px 8px 7px 11px; }
+
+/* Dock: the function-key row. */
+[data-theme="terminal"] .dock ul { gap: 0; }
+[data-theme="terminal"] .dock li + li .pill { border-left: 0; }
+[data-theme="terminal"] .pill {
+  border-radius: 0;
+  background: #0D0D0D;
+  border-color: var(--rule);
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 7px 14px 7px 12px;
+}
+[data-theme="terminal"] .pill .ic { color: var(--amber); }
+[data-theme="terminal"] .pill:hover { background: var(--amber); border-color: var(--amber); color: #000; }
+[data-theme="terminal"] .pill:hover .ic { color: #000; }
+
+/* Sheet. */
+[data-theme="terminal"] .sheet { border-radius: 0; border-color: var(--rule-2); box-shadow: inset 0 2px 0 var(--k), 0 24px 80px -20px #000; padding-top: 0; }
+[data-theme="terminal"] .sheet > .panel-head { margin: 0 -22px 14px; padding: 9px 22px 8px; }
+[data-theme="terminal"] .sheet::backdrop { background: rgb(0 0 0 / 0.7); backdrop-filter: none; }
+[data-theme="terminal"] .info-panel, [data-theme="terminal"] .prep-info { border-radius: 0; }

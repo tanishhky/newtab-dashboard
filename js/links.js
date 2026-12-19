@@ -1,7 +1,7 @@
 // Library and the quick-link dock. Static on purpose: edit the two lists below.
 
 import { openUrl } from "./open.js";
-import { fit, onLayout } from "./ui.js";
+import { fit, icon, onLayout } from "./ui.js";
 
 const BOOKS = "file:///Users/tanishkyadav/Documents/SecondBrain/GitHub";
 
@@ -43,15 +43,16 @@ const LIBRARY = [
 ];
 
 const LINKS = [
-  ["Gmail", "https://mail.google.com/mail/u/?authuser=ty2766@nyu.edu"],
-  ["Calendar", "https://calendar.google.com/calendar/r?authuser=ty2766@nyu.edu"],
-  ["Todoist", "https://app.todoist.com"],
-  ["Brightspace", "https://brightspace.nyu.edu"],
-  ["Overleaf", "https://www.overleaf.com/project"],
-  ["GitHub", "https://github.com/tanishhky"],
-  ["LinkedIn", "https://www.linkedin.com/feed/"],
-  ["WRDS", "https://wrds-www.wharton.upenn.edu"],
-  ["SSRN", "https://hq.ssrn.com"],
+  // [label, url, icon]: icon names from the sprite in newtab.html (Lucide has no brand marks).
+  ["Gmail", "https://mail.google.com/mail/u/?authuser=ty2766@nyu.edu", "mail"],
+  ["Calendar", "https://calendar.google.com/calendar/r?authuser=ty2766@nyu.edu", "calendar"],
+  ["Todoist", "https://app.todoist.com", "list-checks"],
+  ["Brightspace", "https://brightspace.nyu.edu", "graduation-cap"],
+  ["Overleaf", "https://www.overleaf.com/project", "leaf"],
+  ["GitHub", "https://github.com/tanishhky", "git-branch"],
+  ["LinkedIn", "https://www.linkedin.com/feed/", "network"],
+  ["WRDS", "https://wrds-www.wharton.upenn.edu", "database"],
+  ["SSRN", "https://hq.ssrn.com", "scroll-text"],
 ];
 
 function el(tag, className, text) {
@@ -68,6 +69,7 @@ function problem(message, actions = []) {
 }
 
 const TONE = { PDF: "tag-quiet", Local: "tag-blue", Artifact: "tag-rose" };
+const GLYPH = { PDF: "file-text", Local: "hard-drive", Artifact: "app-window" };
 
 function activate(node, url) {
   node.addEventListener("click", (event) => {
@@ -82,7 +84,11 @@ function row(item, group) {
   const a = el("a", `lib-link ${TONE[item.badge] || "tag-rose"}`);
   a.href = item.url;
   a.title = `${item.title}\n${item.sub}`;
-  a.append(el("span", "lib-title", item.short || item.title), el("span", "lib-sub", `${group} · ${item.badge}`));
+  const text = el("span", "lib-text");
+  const sub = el("span", "lib-sub", group);
+  sub.append(el("span", "lib-badge", ` · ${item.badge}`));
+  text.append(el("span", "lib-title", item.short || item.title), sub);
+  a.append(icon(GLYPH[item.badge] || "app-window", "ic lib-ic"), text);
   activate(a, item.url);
   li.append(a);
   return li;
@@ -97,6 +103,7 @@ export function initLinks() {
       host?.replaceChildren(
         ...group.items.map((item) => {
           const a = el("a", "text-link", item.short || item.title);
+          a.prepend(icon("user"));
           a.href = item.url;
           a.title = `${item.title}\n${item.sub}`;
           activate(a, item.url);
@@ -112,9 +119,10 @@ export function initLinks() {
   onLayout(() => fit(shelf), shelf);
 
   document.getElementById("link-list").replaceChildren(
-    ...LINKS.map(([label, url]) => {
+    ...LINKS.map(([label, url, glyph]) => {
       const li = el("li");
       const a = el("a", "pill", label);
+      if (glyph) a.prepend(icon(glyph));
       a.href = url;
       a.target = "_blank";
       a.rel = "noopener";

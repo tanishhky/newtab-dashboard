@@ -2,7 +2,7 @@
 // date, one hero (the nearest), then the next few. Data: DATA.deadlines, from data/deadlines.json
 // via tools/build_data.py. Item fields: title, date, optional time, note, short, open, app.
 
-import { el, parseDay, daysUntil, dueAt, fmtDay, loadData, fit, onLayout } from "./ui.js";
+import { icon, el, parseDay, daysUntil, dueAt, fmtDay, loadData, fit, onLayout } from "./ui.js";
 
 const THEN = 6; // as many as fit
 
@@ -72,7 +72,11 @@ function render() {
   const overdue = items.filter((i) => i.open && daysUntil(i.date, now) < 0);
   overdueBox.hidden = !overdue.length;
   overdueBox.replaceChildren(
-    el("span", "od-label", "Overdue"),
+    (() => {
+      const label = el("span", "od-label", "Overdue");
+      label.prepend(icon("triangle-alert"));
+      return label;
+    })(),
     ...overdue.map((i) => {
       const chip = el("span", "od-item");
       const late = -daysUntil(i.date, now);
